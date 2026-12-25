@@ -1,27 +1,38 @@
+# Étape 1 : le back et sa base MongoDB. nginx et le front seront ajoutés à l'étape 2.
+# Les mots de passe de la base viennent du fichier .env placé à côté de ce fichier.
 services:
-
-  nginx:
-    image: nginx:alpine
-    ports:
-      - "80:80"
-      - "443:443"
-    depends_on:
-      - bibliotheque_frontend
-      - bibliotheque_backend
-  
-  bibliotheque_frontend:
-    build: ./bibliotheque_frontend
-    expose:
-      - "3000"
-  
-  bibliotheque_backend:
+  backend:
     build: ./bibliotheque_backend
-    expose:
-      - "4000"
+    env_file: ./bibliotheque_backend/.env
     environment:
-      MONGO_URI: ...
-  
+      # Ces deux valeurs remplacent celles de bibliotheque_backend/.env
+      PORT: "4000"
+      MONGODB_URI: "mongodb://bibliotheque_app:${MONGO_APP_PASSWORD:?à définir dans .env}@mongo:27017/bibliotheque"
+    ports:
+      - "127.0.0.1:4000:4000" # accessible depuis cette machine seulement
+    depends_on:
+      mongo:
+        condition: service_healthy
+    restart: unless-stopped
+
   mongo:
-    image: mongo:latest
+    image: mongo:8
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: "${MONGO_ROOT_PASSWORD:?à définir dans .env}"
+      MONGO_INITDB_DATABASE: bibliotheque
+      MONGO_APP_PASSWORD: "${MONGO_APP_PASSWORD:?à définir dans .env}"
     volumes:
-      - ./data/mongodb:/data/db
+      - mongo_data:/data/db
+      - ./mongo/init.js:/docker-entrypoint-initdb.d/init.js:ro
+    ports:
+      - "127.0.0.1:27017:27017" # pour Compass ; ne jamais retirer 127.0.0.1
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "mongodb://mongo:27017/", "--eval", "db.runCommand({ ping: 1 })"]
+      interval: 5s
+      timeout: 10s
+      retries: 12
+    restart: unless-stopped
+
+volumes:
+  mongo_data:

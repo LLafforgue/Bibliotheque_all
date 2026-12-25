@@ -99,6 +99,6 @@ Ce projet est sous licence [MIT](LICENSE).
 ---
 
 ## Contact
-Pour toute question ou suggestion, n'hésitez pas à ouvrir une [issue](https://github.com/LLafforgue/bibliotheque-front/issues) ou à me contacter directement.
+Pour toute question ou suggestion, n'hésitez pas à ouvrir une [issue](https://github.com/LLafforgue/bibliotheque_front/issues) ou à me contacter directement.
 
 
