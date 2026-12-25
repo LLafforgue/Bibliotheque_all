@@ -1,0 +1,27 @@
+services:
+
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    depends_on:
+      - bibliotheque_frontend
+      - bibliotheque_backend
+  
+  bibliotheque_frontend:
+    build: ./bibliotheque_frontend
+    expose:
+      - "3000"
+  
+  bibliotheque_backend:
+    build: ./bibliotheque_backend
+    expose:
+      - "4000"
+    environment:
+      MONGO_URI: ...
+  
+  mongo:
+    image: mongo:latest
+    volumes:
+      - ./data/mongodb:/data/db
