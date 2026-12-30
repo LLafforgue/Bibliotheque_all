@@ -194,8 +194,13 @@ export default function NvxLiens({ refresh, setIsVisible, salles,salleActive }) 
             if (response.result) {
                 refresh((prev)=>!prev);
                 setIsVisible(false);
-                alert('Liens bien ajoutés');
                 setLoading(false);
+                // Le back répond aussi « result: true » quand il a refusé certains liens : il les liste dans « erreurs ».
+                // window.alert, car « alert » désigne ici l'état du composant.
+                const refus = response.erreurs.map((e) => `${e.href} : ${e.message}`);
+                window.alert(refus.length
+                    ? `${response.data.liensSauvegardes} lien(s) ajouté(s). Refusé(s) :\n${refus.join('\n')}`
+                    : 'Liens bien ajoutés');
             } else {
                 setAlert({
                     href: true,

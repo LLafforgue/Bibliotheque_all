@@ -1,7 +1,9 @@
+// Avec Docker : « /api », que nginx transmet au back (même adresse que le site, donc pas de CORS).
+// Avec « npm start » : l'adresse du back, définie dans .env.development.
+const API_URL = process.env.REACT_APP_API_URL ?? '/api';
+
 /**
  * Effectue une requête HTTP vers l'API.
- * vers le serveur déployé : https://bibliotheque-backend.vercel.app
- * vers le serveur local :http://localhost:3001
  * 
  * @param {string} endpoint - L'endpoint de l'API (ex: "auth/users/register").
  * @param {string} [method="GET"] - La méthode HTTP utilisée ("GET", "POST", "PUT", "DELETE"...).
@@ -36,7 +38,7 @@ export default async function fetchList(endpoint, method = 'GET', body = null) {
   };
 
   try {
-    const response = await fetch(`https://bibliotheque-backend.vercel.app/${endpoint}`, config);
+    const response = await fetch(`${API_URL}/${endpoint}`, config);
     const data = await response.json()
 
     if (!data.result) {

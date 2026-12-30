@@ -11,8 +11,13 @@ export default function Salle({name, number, lock, img, place, setRefresh, id, s
     const active = isActive? 'border-2 border-emerald-800 dark:border-violet-800' : ''
 
     const changeName = async () => {
-        setRefresh(true);
-        await fetchList(`rubriques/newname/${id}`,'PUT',{name:newName})
+        const response = await fetchList(`rubriques/newname/${id}`,'PUT',{name:newName})
+        if (response.error) {
+            setNewName('');
+            alert(response.message);
+            return;
+        }
+        setRefresh((prev)=>!prev); // recharger seulement une fois le nom enregistré
     }
 
 

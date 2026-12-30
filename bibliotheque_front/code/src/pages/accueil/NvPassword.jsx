@@ -25,7 +25,7 @@ export default function NvPassword() {
         alert("Si un compte existe, un email a été envoyé !");
         navigate("/", { replace: true });
       } else {
-        alert(data?.error || "Une erreur est survenue");
+        alert(data?.message || "Une erreur est survenue");
       }
     } catch (err) {
       console.error(err);

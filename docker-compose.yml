@@ -1,15 +1,26 @@
-# Étape 1 : le back et sa base MongoDB. nginx et le front seront ajoutés à l'étape 2.
+# Le site (front + nginx), le back et sa base MongoDB. Site : http://localhost:8080
 # Les mots de passe de la base viennent du fichier .env placé à côté de ce fichier.
 services:
+  front:
+    build: ./bibliotheque_front # construit React, puis le sert avec nginx
+    volumes:
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+    ports:
+      - "127.0.0.1:8080:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
   backend:
     build: ./bibliotheque_backend
     env_file: ./bibliotheque_backend/.env
     environment:
-      # Ces deux valeurs remplacent celles de bibliotheque_backend/.env
+      # Ces valeurs remplacent celles de bibliotheque_backend/.env
       PORT: "4000"
       MONGODB_URI: "mongodb://bibliotheque_app:${MONGO_APP_PASSWORD:?}@mongo:27017/bibliotheque"
+      FRONTEND_URL: "http://localhost:8080" # adresse du site dans le mail « mot de passe oublié »
     ports:
-      - "127.0.0.1:4000:4000" # accessible depuis cette machine seulement
+      - "127.0.0.1:4000:4000" # pour « npm start » et curl ; accessible depuis cette machine seulement
     depends_on:
       mongo:
         condition: service_healthy

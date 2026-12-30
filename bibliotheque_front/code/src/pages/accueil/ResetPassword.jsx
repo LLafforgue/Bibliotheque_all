@@ -10,7 +10,7 @@ export default function ResetPassword() {
   const [loading, setLoading] = useState(false);
   const [alert, setAlert] = useState({mdp:false, confirm:false, notSent:false, error:''})
   const navigate = useNavigate();
-  const patern = /[A-Z0-9](&|\*|\$|#|@|\+|_)/
+  const patern = /^(?=.*[A-Z])(?=.*\d)(?=.*[&*$#@+_]).{8,}$/ // même règle que l'inscription et le back
   const {token} = useParams()
 
   const handleSubmit = async (e) => {
@@ -35,7 +35,7 @@ export default function ResetPassword() {
       if (data.result) {
         navigate("/", { replace: true });
       } else {
-        setAlert({...alert, notSent:true})
+        setAlert({...alert, notSent:true, error:data.message})
       }
     } catch (err) {
       console.error(err);

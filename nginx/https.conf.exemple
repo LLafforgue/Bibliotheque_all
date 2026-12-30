@@ -1,0 +1,35 @@
+# A revoir
+# index.jsx est le point d'entrée de l'application React
+# location /api/ est le point d'entrée de l'API backend
+server {
+    listen 80;
+    listen [::]:80;
+    server_name bibliotheque.lulutest.fr;
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    server_name bibliotheque.lulutest.fr;
+
+    ssl_certificate /etc/nginx/ssl/bibliotheque.crt;
+    ssl_certificate_key /etc/nginx/ssl/bibliotheque.key;
+    ssl_protocols TLSv1.2 TLSv1.3;
+
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+
+    root /usr/share/nginx/html;
+    index index.html;
+
+    location /api/ {
+        proxy_pass http://backend:4000/;
+    }
+
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}

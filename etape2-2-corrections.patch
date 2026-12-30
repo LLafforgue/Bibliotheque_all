@@ -1,0 +1,89 @@
+diff --git a/bibliotheque_front/code/src/components/Salle.jsx b/bibliotheque_front/code/src/components/Salle.jsx
+index 67496fc..cb9bf99 100644
+--- a/bibliotheque_front/code/src/components/Salle.jsx
++++ b/bibliotheque_front/code/src/components/Salle.jsx
+@@ -11,8 +11,13 @@ export default function Salle({name, number, lock, img, place, setRefresh, id, s
+     const active = isActive? 'border-2 border-emerald-800 dark:border-violet-800' : ''
+ 
+     const changeName = async () => {
+-        setRefresh(true);
+-        await fetchList(`rubriques/newname/${id}`,'PUT',{name:newName})
++        const response = await fetchList(`rubriques/newname/${id}`,'PUT',{name:newName})
++        if (response.error) {
++            setNewName('');
++            alert(response.message);
++            return;
++        }
++        setRefresh((prev)=>!prev); // recharger seulement une fois le nom enregistré
+     }
+ 
+ 
+diff --git a/bibliotheque_front/code/src/components/modales/NvxLiens.jsx b/bibliotheque_front/code/src/components/modales/NvxLiens.jsx
+index 5611b0d..250b009 100644
+--- a/bibliotheque_front/code/src/components/modales/NvxLiens.jsx
++++ b/bibliotheque_front/code/src/components/modales/NvxLiens.jsx
+@@ -194,8 +194,13 @@ export default function NvxLiens({ refresh, setIsVisible, salles,salleActive })
+             if (response.result) {
+                 refresh((prev)=>!prev);
+                 setIsVisible(false);
+-                alert('Liens bien ajoutés');
+                 setLoading(false);
++                // Le back répond aussi « result: true » quand il a refusé certains liens : il les liste dans « erreurs ».
++                // window.alert, car « alert » désigne ici l'état du composant.
++                const refus = response.erreurs.map((e) => `${e.href} : ${e.message}`);
++                window.alert(refus.length
++                    ? `${response.data.liensSauvegardes} lien(s) ajouté(s). Refusé(s) :\n${refus.join('\n')}`
++                    : 'Liens bien ajoutés');
+             } else {
+                 setAlert({
+                     href: true,
+diff --git a/bibliotheque_front/code/src/hooks/Protected.jsx b/bibliotheque_front/code/src/hooks/Protected.jsx
+index e456b5a..c7c7907 100644
+--- a/bibliotheque_front/code/src/hooks/Protected.jsx
++++ b/bibliotheque_front/code/src/hooks/Protected.jsx
+@@ -14,8 +14,8 @@ export default function Protected({Component}) {
+             try {
+                 const response = await fetchList('auth', 'GET');
+                 setTokenValid(response.result);
+-                if (response?._doc) {
+-                    setUserData({...response?._doc}); // Stockage des données utilisateur
++                if (response.data) {
++                    setUserData(response.data); // Stockage des données utilisateur
+                 }
+             } catch (error) {
+                 console.error("Erreur lors de la vérification du token :", error);
+diff --git a/bibliotheque_front/code/src/pages/accueil/NvPassword.jsx b/bibliotheque_front/code/src/pages/accueil/NvPassword.jsx
+index 8e19f9f..296fb65 100644
+--- a/bibliotheque_front/code/src/pages/accueil/NvPassword.jsx
++++ b/bibliotheque_front/code/src/pages/accueil/NvPassword.jsx
+@@ -25,7 +25,7 @@ export default function NvPassword() {
+         alert("Si un compte existe, un email a été envoyé !");
+         navigate("/", { replace: true });
+       } else {
+-        alert(data?.error || "Une erreur est survenue");
++        alert(data?.message || "Une erreur est survenue");
+       }
+     } catch (err) {
+       console.error(err);
+diff --git a/bibliotheque_front/code/src/pages/accueil/ResetPassword.jsx b/bibliotheque_front/code/src/pages/accueil/ResetPassword.jsx
+index 04dde4a..5834c22 100644
+--- a/bibliotheque_front/code/src/pages/accueil/ResetPassword.jsx
++++ b/bibliotheque_front/code/src/pages/accueil/ResetPassword.jsx
+@@ -10,7 +10,7 @@ export default function ResetPassword() {
+   const [loading, setLoading] = useState(false);
+   const [alert, setAlert] = useState({mdp:false, confirm:false, notSent:false, error:''})
+   const navigate = useNavigate();
+-  const patern = /[A-Z0-9](&|\*|\$|#|@|\+|_)/
++  const patern = /^(?=.*[A-Z])(?=.*\d)(?=.*[&*$#@+_]).{8,}$/ // même règle que l'inscription et le back
+   const {token} = useParams()
+ 
+   const handleSubmit = async (e) => {
+@@ -35,7 +35,7 @@ export default function ResetPassword() {
+       if (data.result) {
+         navigate("/", { replace: true });
+       } else {
+-        setAlert({...alert, notSent:true})
++        setAlert({...alert, notSent:true, error:data.message})
+       }
+     } catch (err) {
+       console.error(err);
