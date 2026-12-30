@@ -7,7 +7,7 @@ services:
     environment:
       # Ces deux valeurs remplacent celles de bibliotheque_backend/.env
       PORT: "4000"
-      MONGODB_URI: "mongodb://bibliotheque_app:${MONGO_APP_PASSWORD:?à définir dans .env}@mongo:27017/bibliotheque"
+      MONGODB_URI: "mongodb://bibliotheque_app:${MONGO_APP_PASSWORD:?}@mongo:27017/bibliotheque"
     ports:
       - "127.0.0.1:4000:4000" # accessible depuis cette machine seulement
     depends_on:
@@ -19,9 +19,9 @@ services:
     image: mongo:8
     environment:
       MONGO_INITDB_ROOT_USERNAME: admin
-      MONGO_INITDB_ROOT_PASSWORD: "${MONGO_ROOT_PASSWORD:?à définir dans .env}"
+      MONGO_INITDB_ROOT_PASSWORD: "${MONGO_ROOT_PASSWORD:?}"
       MONGO_INITDB_DATABASE: bibliotheque
-      MONGO_APP_PASSWORD: "${MONGO_APP_PASSWORD:?à définir dans .env}"
+      MONGO_APP_PASSWORD: "${MONGO_APP_PASSWORD:?}"
     volumes:
       - mongo_data:/data/db
       - ./mongo/init.js:/docker-entrypoint-initdb.d/init.js:ro
